@@ -1,5 +1,6 @@
-import 'wardrobe_screen.dart';
 import 'package:flutter/material.dart';
+import 'add_clothing_screen.dart';
+import 'wardrobe_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -9,16 +10,10 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5F0),
       appBar: AppBar(
-        title: const Text(
-          'VESTI',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 4,
-          ),
-        ),
+        title: const Text('VESTI'),
         backgroundColor: const Color(0xFFF8F5F0),
-        elevation: 0,
+        foregroundColor: Colors.black,
+        centerTitle: true,
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -26,42 +21,16 @@ class HomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Welcome to Vesti',
+              'Your Digital Wardrobe',
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Your personal digital wardrobe.',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
-            ),
+
             const SizedBox(height: 30),
-            const Text(
-              'My Wardrobe',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Center(
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.checkroom,
-                    size: 100,
-                    color: Colors.brown,
-                  ),
-                  Text('Your wardrobe is empty'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
+
+            // Add Clothing Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -69,12 +38,38 @@ class HomeScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const WardrobeScreen(),
+                      builder: (context) =>
+                      const AddClothingScreen(),
                     ),
                   );
                 },
                 icon: const Icon(Icons.add),
                 label: const Text('Add Clothing'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(16),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // My Wardrobe Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                      const WardrobeScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.checkroom),
+                label: const Text('My Wardrobe'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
