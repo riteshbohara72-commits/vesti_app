@@ -1,3 +1,4 @@
+import 'wardrobe_screen.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -64,7 +65,14 @@ class HomeScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const WardrobeScreen(),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.add),
                 label: const Text('Add Clothing'),
                 style: ElevatedButton.styleFrom(
