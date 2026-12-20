@@ -1,17 +1,23 @@
-
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AddClothingScreen extends StatefulWidget {
   const AddClothingScreen({super.key});
 
   @override
-  State<AddClothingScreen> createState() => _AddClothingScreenState();
+  State<AddClothingScreen> createState() =>
+      _AddClothingScreenState();
 }
 
 class _AddClothingScreenState extends State<AddClothingScreen> {
   final nameController = TextEditingController();
   final colorController = TextEditingController();
   final brandController = TextEditingController();
+
+  final ImagePicker picker = ImagePicker();
+  Uint8List? imageBytes;
+  XFile? selectedImage;
 
   String selectedCategory = 'T-Shirt';
 
@@ -26,6 +32,63 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
     'Shoes',
     'Other',
   ];
+
+  Future<void> pickImage(ImageSource source) async {
+    try {
+      final image = await picker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+
+      if (image != null) {
+        final bytes = await image.readAsBytes();
+
+        if (!mounted) return;
+
+        setState(() {
+          selectedImage = image;
+          imageBytes = bytes;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Image selection failed: $e')),
+      );
+    }
+  }
+
+  void showImageOptions() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text('Take Photo'),
+                onTap: () {
+                  Navigator.pop(context);
+                  pickImage(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Choose from Gallery'),
+                onTap: () {
+                  Navigator.pop(context);
+                  pickImage(ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -66,45 +129,64 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
             ),
             const SizedBox(height: 25),
 
-            // Photo upload area
-            Container(
-              height: 190,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_a_photo_outlined,
-                      size: 45, color: Colors.brown),
-                  SizedBox(height: 12),
-                  Text(
-                    'Add Clothing Photo',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+            // Camera and gallery selection
+            GestureDetector(
+              onTap: showImageOptions,
+              child: Container(
+                height: 190,
+                width: double.infinity,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
                   ),
-                  SizedBox(height: 5),
-                  Text(
-                    'Gallery or Camera',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
+                ),
+                child: imageBytes != null
+                    ? Image.memory(
+                  imageBytes!,
+                  fit: BoxFit.contain,
+                )
+                    : const Column(
+                  mainAxisAlignment:
+                  MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.add_a_photo_outlined,
+                      size: 45,
+                      color: Colors.brown,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'Add Clothing Photo',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Gallery or Camera',
+                      style: TextStyle(
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 
             const SizedBox(height: 25),
-
             const Text('Clothing Name'),
             const SizedBox(height: 8),
             TextField(
               controller: nameController,
-              decoration: _inputDecoration('e.g. Black Oversized T-Shirt'),
+              decoration: _inputDecoration(
+                'e.g. Black Oversized T-Shirt',
+              ),
             ),
 
             const SizedBox(height: 18),
-
             const Text('Category'),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
@@ -126,7 +208,6 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
             ),
 
             const SizedBox(height: 18),
-
             const Text('Color'),
             const SizedBox(height: 8),
             TextField(
@@ -135,7 +216,6 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
             ),
 
             const SizedBox(height: 18),
-
             const Text('Brand'),
             const SizedBox(height: 8),
             TextField(
@@ -144,16 +224,18 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
             ),
 
             const SizedBox(height: 30),
-
             SizedBox(
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
                 onPressed: () {
                   if (nameController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(
                       const SnackBar(
-                        content: Text('Please enter clothing name'),
+                        content: Text(
+                          'Please enter clothing name',
+                        ),
                       ),
                     );
                     return;
@@ -161,7 +243,9 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
 
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Clothing details entered!'),
+                      content: Text(
+                        'Clothing details entered!',
+                      ),
                     ),
                   );
                 },
