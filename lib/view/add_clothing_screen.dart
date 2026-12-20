@@ -1,24 +1,36 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../model/clothing_item.dart';
+import '../viewmodel/clothing_viewmodel.dart';
+import '../repo/image_repo_impl.dart';
 
 class AddClothingScreen extends StatefulWidget {
-  const AddClothingScreen({super.key});
+  final ClothingViewModel viewModel;
+
+  const AddClothingScreen({
+    super.key,
+    required this.viewModel,
+  });
 
   @override
   State<AddClothingScreen> createState() =>
       _AddClothingScreenState();
 }
 
-class _AddClothingScreenState extends State<AddClothingScreen> {
+class _AddClothingScreenState
+    extends State<AddClothingScreen> {
   final nameController = TextEditingController();
   final colorController = TextEditingController();
   final brandController = TextEditingController();
 
   final ImagePicker picker = ImagePicker();
+  final ImageRepoImpl imageRepo = ImageRepoImpl();
+
   Uint8List? imageBytes;
   XFile? selectedImage;
 
+  bool isUploading = false;
   String selectedCategory = 'T-Shirt';
 
   final categories = [
@@ -90,6 +102,69 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
     );
   }
 
+  Future<void> saveClothing() async {
+    if (nameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter clothing name'),
+        ),
+      );
+      return;
+    }
+
+    if (selectedImage == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a photo'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isUploading = true;
+    });
+
+    try {
+      final imageUrl = await imageRepo.uploadImage(
+        selectedImage!.path,
+      );
+
+      if (!mounted) return;
+
+      final clothing = ClothingItem(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        name: nameController.text.trim(),
+        category: selectedCategory,
+        color: colorController.text.trim(),
+        brand: brandController.text.trim(),
+        imagePath: imageUrl,
+      );
+
+      widget.viewModel.addClothing(clothing);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Clothing saved successfully!'),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Upload failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isUploading = false;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     nameController.dispose();
@@ -129,9 +204,8 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
             ),
             const SizedBox(height: 25),
 
-            // Camera and gallery selection
             GestureDetector(
-              onTap: showImageOptions,
+              onTap: isUploading ? null : showImageOptions,
               child: Container(
                 height: 190,
                 width: double.infinity,
@@ -228,27 +302,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
-                onPressed: () {
-                  if (nameController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Please enter clothing name',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Clothing details entered!',
-                      ),
-                    ),
-                  );
-                },
+                onPressed: isUploading ? null : saveClothing,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
@@ -256,7 +310,9 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
+                child: isUploading
+                    ? const CircularProgressIndicator()
+                    : const Text(
                   'Save Clothing',
                   style: TextStyle(fontSize: 16),
                 ),

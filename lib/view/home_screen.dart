@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import 'add_clothing_screen.dart';
 import 'wardrobe_screen.dart';
+import '../viewmodel/clothing_viewmodel.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final ClothingViewModel clothingViewModel =
+  ClothingViewModel();
+
+  @override
+  void dispose() {
+    clothingViewModel.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +45,6 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
-            // Add Clothing Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -39,7 +53,9 @@ class HomeScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                      const AddClothingScreen(),
+                          AddClothingScreen(
+                            viewModel: clothingViewModel,
+                          ),
                     ),
                   );
                 },
@@ -55,7 +71,6 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // My Wardrobe Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -64,7 +79,9 @@ class HomeScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                      const WardrobeScreen(),
+                          WardrobeScreen(
+                            viewModel: clothingViewModel,
+                          ),
                     ),
                   );
                 },
