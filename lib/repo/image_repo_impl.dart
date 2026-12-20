@@ -3,7 +3,7 @@ import 'image_repo.dart';
 
 class ImageRepoImpl implements ImageRepo {
   final cloudinary = CloudinaryPublic(
-    "dvztiygb9",
+    "dmrbeyih",
     "projects",
     cache: false,
   );
