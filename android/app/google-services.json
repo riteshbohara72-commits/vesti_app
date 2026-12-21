@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "53436608223",
+    "project_id": "vesti-wardrobe-app",
+    "storage_bucket": "vesti-wardrobe-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:53436608223:android:510f916b1c2f36af7f036a",
+        "android_client_info": {
+          "package_name": "com.example.vesti_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsCfmf-gPA1u4Prdvr-uKSjxsQMPIDHBI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
