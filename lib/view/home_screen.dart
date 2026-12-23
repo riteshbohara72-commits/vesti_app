@@ -21,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int selectedIndex = 0;
 
+  // OPEN WARDROBE
   void openWardrobe() {
     Navigator.push(
       context,
@@ -32,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ADD CLOTHING
   void addClothing() {
     Navigator.push(
       context,
@@ -43,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // COMING SOON MESSAGE
   void showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -54,8 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // HERO SECTION
   Widget heroSection(double screenWidth) {
-    // Responsive hero height based on phone width.
-    final double heroHeight = screenWidth * 1.18;
+    final double heroHeight = screenWidth * 1.25;
 
     return SizedBox(
       height: heroHeight,
@@ -64,26 +66,36 @@ class _HomeScreenState extends State<HomeScreen> {
         fit: StackFit.expand,
         children: [
           // HERO IMAGE
-          Image.asset(
-            'assets/images/hero.jpg',
-            width: double.infinity,
-            height: heroHeight,
-            fit: BoxFit.fill,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFFD8C4AD),
-                      Color(0xFFB49B80),
-                      Color(0xFF514236),
-                    ],
+          Container(
+            color: const Color(0xFFD8C4AD),
+            child: Image.asset(
+              'assets/images/hero.jpg',
+              width: double.infinity,
+              height: heroHeight,
+              fit: BoxFit.contain,
+              alignment: Alignment.topCenter,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFFD8C4AD),
+                        Color(0xFFB49B80),
+                        Color(0xFF514236),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                  child: const Center(
+                    child: Text(
+                      'Hero image not found',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
 
           // DARK OVERLAY
@@ -93,10 +105,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.08),
+                  Colors.black.withValues(alpha: 0.05),
                   Colors.transparent,
-                  Colors.black.withValues(alpha: 0.70),
+                  Colors.black.withValues(alpha: 0.20),
+                  Colors.black.withValues(alpha: 0.85),
                 ],
+                stops: const [0.0, 0.40, 0.65, 1.0],
               ),
             ),
           ),
@@ -154,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const Spacer(),
 
+                // HEADLINE
                 RichText(
                   text: TextSpan(
                     style: const TextStyle(
@@ -276,6 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // STATISTICS ITEM
   Widget statisticItem(
       String value,
       String label,
@@ -522,6 +538,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // BOTTOM NAVIGATION ITEM
   Widget bottomNavItem(
       IconData icon,
       String label,
@@ -537,11 +554,13 @@ class _HomeScreenState extends State<HomeScreen> {
           });
 
           if (index == 0) {
-            scrollController.animateTo(
-              0,
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeInOut,
-            );
+            if (scrollController.hasClients) {
+              scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOut,
+              );
+            }
           } else if (index == 1) {
             openWardrobe();
           } else if (index == 2) {
@@ -578,6 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // DISPOSE
   @override
   void dispose() {
     scrollController.dispose();
