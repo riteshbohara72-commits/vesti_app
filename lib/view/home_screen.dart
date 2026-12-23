@@ -56,8 +56,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // HERO SECTION
-  Widget heroSection(double screenWidth) {
-    final double heroHeight = screenWidth * 1.25;
+  Widget heroSection(double screenWidth, double screenHeight) {
+    final double heroHeight =
+    (screenWidth * 1.25).clamp(380.0, screenHeight * 0.68);
 
     return SizedBox(
       height: heroHeight,
@@ -65,40 +66,20 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // HERO IMAGE
-          Container(
-            color: const Color(0xFFD8C4AD),
-            child: Image.asset(
-              'assets/images/hero.jpg',
-              width: double.infinity,
-              height: heroHeight,
-              fit: BoxFit.contain,
-              alignment: Alignment.topCenter,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFFD8C4AD),
-                        Color(0xFFB49B80),
-                        Color(0xFF514236),
-                      ],
-                    ),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Hero image not found',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                );
-              },
-            ),
+          Image.asset(
+            'assets/images/hero.jpg',
+            fit: BoxFit.contain,
+            alignment: Alignment.topCenter,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: const Color(0xFFD8C4AD),
+                child: const Center(
+                  child: Text('Hero image not found'),
+                ),
+              );
+            },
           ),
 
-          // DARK OVERLAY
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -115,13 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // HERO CONTENT
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 25, 22, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // HEADER
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -168,7 +147,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const Spacer(),
 
-                // HEADLINE
                 RichText(
                   text: TextSpan(
                     style: const TextStyle(
@@ -291,7 +269,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // STATISTICS ITEM
   Widget statisticItem(
       String value,
       String label,
@@ -417,9 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'Explore Categories',
           'Find your pieces and organize your style.',
         ),
-
         const SizedBox(height: 18),
-
         Row(
           children: [
             categoryCard('T-Shirts', 'tshirt.jpg'),
@@ -429,9 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
             categoryCard('Jackets', 'jackets.jpg'),
           ],
         ),
-
         const SizedBox(height: 12),
-
         Row(
           children: [
             categoryCard('Footwear', 'footwear.jpg'),
@@ -538,7 +511,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // BOTTOM NAVIGATION ITEM
   Widget bottomNavItem(
       IconData icon,
       String label,
@@ -597,7 +569,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // DISPOSE
   @override
   void dispose() {
     scrollController.dispose();
@@ -608,47 +579,70 @@ class _HomeScreenState extends State<HomeScreen> {
   // MAIN HOME SCREEN
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
+    final screenSize = MediaQuery.of(context).size;
 
     return Scaffold(
       backgroundColor: background,
+
+      // THE ENTIRE PAGE SCROLLS HERE
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          controller: scrollController,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heroSection(screenWidth),
-
-              // OVERLAPPING STATISTICS CARD
-              Transform.translate(
-                offset: const Offset(0, -25),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 17),
-                  child: statisticsCard(),
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return ListView(
+              key: const PageStorageKey('vesti_home_scroll'),
+              controller: scrollController,
+              primary: false,
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
               ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    categoriesSection(),
-
-                    const SizedBox(height: 30),
-
-                    inspirationBanner(),
-
-                    const SizedBox(height: 25),
-                  ],
+              padding: EdgeInsets.zero,
+              children: [
+                // HERO
+                heroSection(
+                  screenSize.width,
+                  constraints.maxHeight,
                 ),
-              ),
-            ],
-          ),
+
+                // STATISTICS
+                Transform.translate(
+                  offset: const Offset(0, -25),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 17,
+                    ),
+                    child: statisticsCard(),
+                  ),
+                ),
+
+                // REST OF HOMEPAGE
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    0,
+                    20,
+                    30,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      categoriesSection(),
+
+                      const SizedBox(height: 30),
+
+                      inspirationBanner(),
+
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
+
+      // FIXED NAVIGATION
       bottomNavigationBar: bottomNavigation(),
     );
   }
