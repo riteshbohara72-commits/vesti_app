@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // HERO SECTION
   Widget heroSection(double screenHeight) {
     final double heroHeight =
-    (screenHeight * 0.62).clamp(440.0, 520.0);
+    (screenHeight * 0.48).clamp(370.0, 430.0);
 
     return SizedBox(
       height: heroHeight,
@@ -63,25 +63,28 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/hero.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFFD8C4AD),
-                      Color(0xFFB49B80),
-                      Color(0xFF514236),
-                    ],
+          Container(
+            color: const Color(0xFFD8C4AD),
+            child: Image.asset(
+              'assets/images/hero.jpg',
+              fit: BoxFit.contain,
+              alignment: Alignment.center,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFFD8C4AD),
+                        Color(0xFFB49B80),
+                        Color(0xFF514236),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
 
           Container(
@@ -99,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -174,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
                 const Text(
                   'Organize your wardrobe\nand build your signature look.',
@@ -185,18 +188,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 OutlinedButton.icon(
                   onPressed: openWardrobe,
-                  icon: const Icon(Icons.arrow_forward, size: 17),
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                    size: 17,
+                  ),
                   label: const Text('Explore Wardrobe'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: gold,
-                    side: BorderSide(color: gold, width: 1.5),
+                    side: BorderSide(
+                      color: gold,
+                      width: 1.5,
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
-                      vertical: 13,
+                      vertical: 12,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
@@ -275,7 +284,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ) {
     return Column(
       children: [
-        Icon(icon, color: gold, size: 21),
+        Icon(
+          icon,
+          color: gold,
+          size: 21,
+        ),
         const SizedBox(height: 7),
         Text(
           value,
@@ -300,7 +313,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // SECTION HEADING
-  Widget sectionHeading(String title, String subtitle) {
+  Widget sectionHeading(
+      String title,
+      String subtitle,
+      ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -326,7 +342,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // CATEGORY CARD
-  Widget categoryCard(String title, String image) {
+  Widget categoryCard(
+      String title,
+      String image,
+      ) {
     return Expanded(
       child: GestureDetector(
         onTap: openWardrobe,
@@ -508,10 +527,26 @@ class _HomeScreenState extends State<HomeScreen> {
         top: false,
         child: Row(
           children: [
-            bottomNavItem(Icons.home_outlined, 'Home', 0),
-            bottomNavItem(Icons.checkroom_outlined, 'Wardrobe', 1),
-            bottomNavItem(Icons.bar_chart_outlined, 'Stats', 2),
-            bottomNavItem(Icons.settings_outlined, 'Settings', 3),
+            bottomNavItem(
+              Icons.home_outlined,
+              'Home',
+              0,
+            ),
+            bottomNavItem(
+              Icons.checkroom_outlined,
+              'Wardrobe',
+              1,
+            ),
+            bottomNavItem(
+              Icons.bar_chart_outlined,
+              'Stats',
+              2,
+            ),
+            bottomNavItem(
+              Icons.settings_outlined,
+              'Settings',
+              3,
+            ),
           ],
         ),
       ),
@@ -547,7 +582,9 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(
+            vertical: 10,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -561,8 +598,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 10,
-                  fontWeight:
-                  isSelected ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isSelected
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                   color: isSelected ? dark : Colors.grey.shade600,
                 ),
               ),
@@ -583,7 +621,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // MAIN HOME SCREEN
   @override
   Widget build(BuildContext context) {
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenHeight =
+        MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: background,
@@ -600,13 +639,20 @@ class _HomeScreenState extends State<HomeScreen> {
               Transform.translate(
                 offset: const Offset(0, -28),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 17),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 17,
+                  ),
                   child: statisticsCard(),
                 ),
               ),
 
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  0,
+                  20,
+                  25,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
