@@ -21,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // HERO SECTION
   Widget heroSection() {
     return Container(
-      height: 650,
+      height: 500,
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Dark gradient for readable text
+          // DARK GRADIENT
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withOpacity(0.55),
+                    Colors.black.withValues(alpha: 0.55),
                   ],
                 ),
               ),
@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
+                // HEADER
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -116,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const Spacer(),
 
-                // Main heading
+                // MAIN HEADING
                 RichText(
                   text: TextSpan(
                     style: const TextStyle(
@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -245,11 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: gold,
-          size: 22,
-        ),
+        Icon(icon, color: gold, size: 22),
         const SizedBox(height: 8),
         Text(
           value,
@@ -270,6 +266,126 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  // CATEGORIES SECTION
+  Widget categoriesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Categories',
+              style: TextStyle(
+                fontFamily: 'serif',
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+                color: dark,
+              ),
+            ),
+            Text(
+              'Explore your style',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 18),
+
+        SizedBox(
+          height: 190,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              categoryCard(
+                'T-Shirts',
+                'assets/images/tshirt.jpg',
+              ),
+              categoryCard(
+                'Pants',
+                'assets/images/pants.jpg',
+              ),
+              categoryCard(
+                'Jackets',
+                'assets/images/jackets.jpg',
+              ),
+              categoryCard(
+                'Footwear',
+                'assets/images/footwear.jpg',
+              ),
+              categoryCard(
+                'Accessories',
+                'assets/images/accessories.jpg',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // INDIVIDUAL CATEGORY CARD
+  Widget categoryCard(String title, String imagePath) {
+    return Container(
+      width: 145,
+      margin: const EdgeInsets.only(right: 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        color: const Color(0xFFE5D9C9),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            imagePath,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: const Color(0xFFD8C4AD),
+                child: const Icon(
+                  Icons.checkroom_outlined,
+                  size: 45,
+                  color: Color(0xFF514236),
+                ),
+              );
+            },
+          ),
+
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.65),
+                ],
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 15,
+            left: 12,
+            right: 8,
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -320,7 +436,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
               statisticsCard(),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 35),
+
+              // CATEGORIES
+              categoriesSection(),
+
+              const SizedBox(height: 35),
 
               // QUICK ACTIONS
               Text(
