@@ -53,9 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // HERO SECTION
-  Widget heroSection(double screenHeight) {
-    final double heroHeight =
-    (screenHeight * 0.48).clamp(370.0, 430.0);
+  Widget heroSection(double screenWidth) {
+    // Responsive hero height based on phone width.
+    final double heroHeight = screenWidth * 1.18;
 
     return SizedBox(
       height: heroHeight,
@@ -63,30 +63,30 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Container(
-            color: const Color(0xFFD8C4AD),
-            child: Image.asset(
-              'assets/images/hero.jpg',
-              fit: BoxFit.contain,
-              alignment: Alignment.center,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFFD8C4AD),
-                        Color(0xFFB49B80),
-                        Color(0xFF514236),
-                      ],
-                    ),
+          // HERO IMAGE
+          Image.asset(
+            'assets/images/hero.jpg',
+            width: double.infinity,
+            height: heroHeight,
+            fit: BoxFit.fill,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFD8C4AD),
+                      Color(0xFFB49B80),
+                      Color(0xFF514236),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
 
+          // DARK OVERLAY
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -95,14 +95,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 colors: [
                   Colors.black.withValues(alpha: 0.08),
                   Colors.transparent,
-                  Colors.black.withValues(alpha: 0.65),
+                  Colors.black.withValues(alpha: 0.70),
                 ],
               ),
             ),
           ),
 
+          // HERO CONTENT
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+            padding: const EdgeInsets.fromLTRB(22, 25, 22, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -153,12 +154,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const Spacer(),
 
-                // HERO TEXT
                 RichText(
                   text: TextSpan(
                     style: const TextStyle(
                       fontFamily: 'serif',
-                      fontSize: 35,
+                      fontSize: 33,
                       height: 1.15,
                       color: Colors.white,
                     ),
@@ -177,18 +177,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
                 const Text(
                   'Organize your wardrobe\nand build your signature look.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     height: 1.5,
                     color: Colors.white,
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 OutlinedButton.icon(
                   onPressed: openWardrobe,
@@ -204,8 +204,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: 1.5,
                     ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+                      horizontal: 18,
+                      vertical: 11,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
@@ -223,9 +223,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // STATISTICS CARD
   Widget statisticsCard() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 5),
       padding: const EdgeInsets.symmetric(
-        vertical: 19,
+        vertical: 18,
         horizontal: 8,
       ),
       decoration: BoxDecoration(
@@ -284,11 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: gold,
-          size: 21,
-        ),
+        Icon(icon, color: gold, size: 21),
         const SizedBox(height: 7),
         Text(
           value,
@@ -313,10 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // SECTION HEADING
-  Widget sectionHeading(
-      String title,
-      String subtitle,
-      ) {
+  Widget sectionHeading(String title, String subtitle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -342,10 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // CATEGORY CARD
-  Widget categoryCard(
-      String title,
-      String image,
-      ) {
+  Widget categoryCard(String title, String image) {
     return Expanded(
       child: GestureDetector(
         onTap: openWardrobe,
@@ -415,9 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(height: 18),
 
-        // FIRST ROW: THREE CATEGORIES
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             categoryCard('T-Shirts', 'tshirt.jpg'),
             const SizedBox(width: 10),
@@ -429,9 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(height: 12),
 
-        // SECOND ROW: TWO WIDER CATEGORIES
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             categoryCard('Footwear', 'footwear.jpg'),
             const SizedBox(width: 10),
@@ -527,26 +512,10 @@ class _HomeScreenState extends State<HomeScreen> {
         top: false,
         child: Row(
           children: [
-            bottomNavItem(
-              Icons.home_outlined,
-              'Home',
-              0,
-            ),
-            bottomNavItem(
-              Icons.checkroom_outlined,
-              'Wardrobe',
-              1,
-            ),
-            bottomNavItem(
-              Icons.bar_chart_outlined,
-              'Stats',
-              2,
-            ),
-            bottomNavItem(
-              Icons.settings_outlined,
-              'Settings',
-              3,
-            ),
+            bottomNavItem(Icons.home_outlined, 'Home', 0),
+            bottomNavItem(Icons.checkroom_outlined, 'Wardrobe', 1),
+            bottomNavItem(Icons.bar_chart_outlined, 'Stats', 2),
+            bottomNavItem(Icons.settings_outlined, 'Settings', 3),
           ],
         ),
       ),
@@ -582,9 +551,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -621,8 +588,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // MAIN HOME SCREEN
   @override
   Widget build(BuildContext context) {
-    final double screenHeight =
-        MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: background,
@@ -633,26 +599,19 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              heroSection(screenHeight),
+              heroSection(screenWidth),
 
               // OVERLAPPING STATISTICS CARD
               Transform.translate(
-                offset: const Offset(0, -28),
+                offset: const Offset(0, -25),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 17,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 17),
                   child: statisticsCard(),
                 ),
               ),
 
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  0,
-                  20,
-                  25,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
