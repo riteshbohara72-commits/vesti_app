@@ -18,6 +18,172 @@
     final Color dark = const Color(0xFF20201E);
     final Color gold = const Color(0xFFC4A46C);
 
+    Widget heroSection() {
+      return Container(
+        height: 650,
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFD8C4AD),
+              Color(0xFFB49B80),
+              Color(0xFF514236),
+            ],
+          ),
+        ),
+        child: Stack(
+          children: [
+            // Temporary fashion image placeholder
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/hero.jpg',
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: const Color(0xFFB49B80),
+                  );
+                },
+              ),
+            ),
+
+            // Dark gradient for readable text
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.55),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 35, 22, 25),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
+                  Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'VESTI',
+                            style: TextStyle(
+                              fontFamily: 'serif',
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 3,
+                              color: dark,
+                            ),
+                          ),
+                          const Text(
+                            'D I G I T A L  W A R D R O B E',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            height: 2,
+                            width: 85,
+                            color: dark,
+                          ),
+                        ],
+                      ),
+
+                      CircleAvatar(
+                        radius: 29,
+                        backgroundColor: dark,
+                        child: const Icon(
+                          Icons.person_outline,
+                          color: Colors.white,
+                          size: 32,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const Spacer(),
+
+                  // Main heading
+                  RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontFamily: 'serif',
+                        fontSize: 36,
+                        height: 1.15,
+                        color: Colors.white,
+                      ),
+                      children: [
+                        const TextSpan(
+                          text: 'Your Style.\nYour ',
+                        ),
+                        TextSpan(
+                          text: 'Collection.',
+                          style: TextStyle(
+                            color: gold,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  const Text(
+                    'Organize your wardrobe\nand build your signature look.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: 1.5,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  OutlinedButton.icon(
+                    onPressed: openWardrobe,
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Explore Wardrobe'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: gold,
+                      side: BorderSide(
+                        color: gold,
+                        width: 2,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 15,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+
     @override
     void dispose() {
       clothingViewModel.dispose();
@@ -57,49 +223,9 @@
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                // Brand Header
-                Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'VESTI',
-                      style: TextStyle(
-                        fontFamily: 'serif',
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 6,
-                        color: dark,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: dark,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.checkroom,
-                        color: gold,
-                        size: 24,
-                      ),
-                    ),
-                  ],
-                ),
-
-                Text(
-                  'DIGITAL WARDROBE',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 3,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
+                heroSection(),
 
                 const SizedBox(height: 30),
-
-                // Premium Collection Card
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(25),
