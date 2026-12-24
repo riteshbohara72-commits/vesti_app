@@ -87,13 +87,13 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                  'assets/images/home_hero.png',
+                  'assets/images/hero.jpg',
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
                   errorBuilder: (context, error, stackTrace) => Container(
                     color: const Color(0xFFB89F8A),
                     alignment: Alignment.center,
-                    child: const Text('home_hero.png not found',
+                    child: const Text('hero.jpg not found',
                         style: TextStyle(fontSize: 28)),
                   ),
                 ),
