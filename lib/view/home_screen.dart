@@ -51,136 +51,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Text placed using the mockup's pixel positions
-  Widget heroText(String text, double left, double top, double size,
-      {Color color = Colors.white,
-        double spacing = 0,
-        FontWeight weight = FontWeight.normal,
-        String? font}) {
-    return Positioned(
-      left: left,
-      top: top,
-      child: Text(
-        text,
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontFamily: font,
-          fontSize: size,
-          height: 1.3,
-          color: color,
-          letterSpacing: spacing,
-          fontWeight: weight,
-        ),
-      ),
-    );
-  }
-
-  // HERO SECTION (853 x 820 on the mockup)
+  // HERO SECTION (text and button are part of hero.jpg)
   Widget heroSection() {
     return AspectRatio(
-      aspectRatio: 853 / 820,
-      child: FittedBox(
-        child: SizedBox(
-          width: 853,
-          height: 820,
-          child: Stack(
+      aspectRatio: 853 / 770,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scale = box.maxWidth / 853;
+          return Stack(
+            fit: StackFit.expand,
             children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/hero.jpg',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: const Color(0xFFB89F8A),
-                    alignment: Alignment.center,
-                    child: const Text('hero.jpg not found',
-                        style: TextStyle(fontSize: 28)),
-                  ),
-                ),
-              ),
-
-              // Soft shade so the white text stays readable
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomLeft,
-                      end: Alignment.center,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.55),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              heroText('VESTI', 45, 115, 82,
-                  color: dark,
-                  spacing: 3,
-                  weight: FontWeight.bold,
-                  font: 'serif'),
-              heroText('DIGITAL WARDROBE', 50, 202, 19,
-                  color: dark, spacing: 4, weight: FontWeight.w600),
+              Image.asset('assets/images/hero.jpg', fit: BoxFit.cover),
+              // Invisible tap area over "Explore Wardrobe"
               Positioned(
-                left: 50,
-                top: 240,
-                child: Container(width: 87, height: 2, color: dark),
-              ),
-              Positioned(
-                left: 744,
-                top: 97,
-                child: CircleAvatar(
-                  radius: 41,
-                  backgroundColor: dark,
-                  child: const Icon(Icons.person_outline,
-                      color: Colors.white, size: 46),
-                ),
-              ),
-
-              heroText('Your Style.', 45, 446, 50,
-                  color: const Color(0xFFFCEBDD), font: 'serif'),
-              Positioned(
-                left: 45,
-                top: 512,
-                child: Text.rich(
-                  TextSpan(children: [
-                    const TextSpan(
-                        text: 'Your ',
-                        style: TextStyle(color: Color(0xFFFCEBDD))),
-                    TextSpan(
-                        text: 'Collection.', style: TextStyle(color: gold)),
-                  ]),
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
-                      fontFamily: 'serif', fontSize: 50, height: 1.3),
-                ),
-              ),
-              heroText('Organize your wardrobe\nand build your signature look.',
-                  46, 594, 23),
-
-              Positioned(
-                left: 41,
-                top: 678,
-                width: 286,
-                height: 60,
-                child: OutlinedButton(
-                  onPressed: openWardrobe,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: gold,
-                    padding: EdgeInsets.zero,
-                    side: BorderSide(color: gold, width: 2.5),
-                  ),
-                  child: const Text(
-                    'Explore Wardrobe  →',
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontSize: 24),
+                left: 41 * scale,
+                top: 678 * scale,
+                width: 286 * scale,
+                height: 60 * scale,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(40),
+                    onTap: openWardrobe,
                   ),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -191,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Container(height: 34, width: 1, color: const Color(0xFFD9C8B8));
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       decoration: BoxDecoration(
         color: card,
         borderRadius: BorderRadius.circular(22),
@@ -467,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 22),
+                padding: const EdgeInsets.only(bottom: 40),
                 child: heroSection(),
               ),
               Positioned(
