@@ -349,64 +349,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // INSPIRATION BANNER
+  // INSPIRATION BANNER (the text is part of the image)
   Widget inspirationBanner() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: AspectRatio(
-        aspectRatio: 801 / 202,
-        child: FittedBox(
-          child: SizedBox(
-            width: 801,
-            height: 202,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/images/inspiration.jpg',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.centerRight,
-                    errorBuilder: (context, error, stackTrace) =>
-                        Container(color: const Color(0xFF80695A)),
-                  ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.black.withValues(alpha: 0.55),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                heroText('FASHION INSPO  ——', 38, 12, 21,
-                    color: gold, spacing: 2),
-                heroText('Dress Better.', 38, 42, 38, font: 'serif'),
-                heroText('Feel Better.', 38, 88, 38, font: 'serif'),
-                Positioned(
-                  left: 38,
-                  top: 148,
-                  width: 195,
-                  height: 42,
-                  child: OutlinedButton(
-                    onPressed: openWardrobe,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: gold,
-                      padding: EdgeInsets.zero,
-                      side: BorderSide(color: gold, width: 2),
-                    ),
-                    child: const Text(
-                      'Explore Looks  →',
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return GestureDetector(
+      onTap: openWardrobe,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: 801 / 202,
+          child: Image.asset(
+            'assets/images/inspiration.jpg',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                Container(color: const Color(0xFF80695A)),
           ),
         ),
       ),
