@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'add_clothing_screen.dart';
 import 'wardrobe_screen.dart';
@@ -15,9 +14,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final ClothingViewModel clothingViewModel = ClothingViewModel();
   final ScrollController scrollController = ScrollController();
 
-  final Color background = const Color(0xFFF5F1E9);
-  final Color dark = const Color(0xFF20201E);
-  final Color gold = const Color(0xFFC4A46C);
+  final Color background = const Color(0xFFFCEBDD);
+  final Color card = const Color(0xFFFDF0E4);
+  final Color dark = const Color(0xFF342A23);
+  final Color gold = const Color(0xFFE0A263);
 
   int selectedIndex = 0;
 
@@ -26,9 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => WardrobeScreen(
-          viewModel: clothingViewModel,
-        ),
+        builder: (context) => WardrobeScreen(viewModel: clothingViewModel),
       ),
     );
   }
@@ -38,9 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddClothingScreen(
-          viewModel: clothingViewModel,
-        ),
+        builder: (context) => AddClothingScreen(viewModel: clothingViewModel),
       ),
     );
   }
@@ -55,174 +51,150 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // HERO SECTION
-  Widget heroSection(double screenWidth, double screenHeight) {
-    final double heroHeight =
-    (screenWidth * 1.25).clamp(380.0, screenHeight * 0.68);
+  // Text placed using the mockup's pixel positions
+  Widget heroText(String text, double left, double top, double size,
+      {Color color = Colors.white,
+        double spacing = 0,
+        FontWeight weight = FontWeight.normal,
+        String? font}) {
+    return Positioned(
+      left: left,
+      top: top,
+      child: Text(
+        text,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontFamily: font,
+          fontSize: size,
+          height: 1.3,
+          color: color,
+          letterSpacing: spacing,
+          fontWeight: weight,
+        ),
+      ),
+    );
+  }
 
-    return SizedBox(
-      height: heroHeight,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/hero.jpg',
-            fit: BoxFit.contain,
-            alignment: Alignment.topCenter,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                color: const Color(0xFFD8C4AD),
-                child: const Center(
-                  child: Text('Hero image not found'),
+  // HERO SECTION (853 x 820 on the mockup)
+  Widget heroSection() {
+    return AspectRatio(
+      aspectRatio: 853 / 820,
+      child: FittedBox(
+        child: SizedBox(
+          width: 853,
+          height: 820,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/images/home_hero.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: const Color(0xFFB89F8A),
+                    alignment: Alignment.center,
+                    child: const Text('home_hero.png not found',
+                        style: TextStyle(fontSize: 28)),
+                  ),
                 ),
-              );
-            },
-          ),
-
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.05),
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.20),
-                  Colors.black.withValues(alpha: 0.85),
-                ],
-                stops: const [0.0, 0.40, 0.65, 1.0],
               ),
-            ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 25, 22, 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'VESTI',
-                          style: TextStyle(
-                            fontFamily: 'serif',
-                            fontSize: 42,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 3,
-                            color: dark,
-                          ),
-                        ),
-                        const Text(
-                          'D I G I T A L  W A R D R O B E',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
-                        ),
-                        const SizedBox(height: 9),
-                        Container(
-                          height: 2,
-                          width: 75,
-                          color: dark,
-                        ),
+              // Soft shade so the white text stays readable
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomLeft,
+                      end: Alignment.center,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.55),
+                        Colors.transparent,
                       ],
                     ),
-                    CircleAvatar(
-                      radius: 25,
-                      backgroundColor: dark,
-                      child: const Icon(
-                        Icons.person_outline,
-                        color: Colors.white,
-                        size: 29,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const Spacer(),
-
-                RichText(
-                  text: TextSpan(
-                    style: const TextStyle(
-                      fontFamily: 'serif',
-                      fontSize: 33,
-                      height: 1.15,
-                      color: Colors.white,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text: 'Your Style.\nYour ',
-                      ),
-                      TextSpan(
-                        text: 'Collection.',
-                        style: TextStyle(
-                          color: gold,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 10),
-
-                const Text(
-                  'Organize your wardrobe\nand build your signature look.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.5,
-                    color: Colors.white,
-                  ),
+              heroText('VESTI', 45, 115, 82,
+                  color: dark,
+                  spacing: 3,
+                  weight: FontWeight.bold,
+                  font: 'serif'),
+              heroText('DIGITAL WARDROBE', 50, 202, 19,
+                  color: dark, spacing: 4, weight: FontWeight.w600),
+              Positioned(
+                left: 50,
+                top: 240,
+                child: Container(width: 87, height: 2, color: dark),
+              ),
+              Positioned(
+                left: 744,
+                top: 97,
+                child: CircleAvatar(
+                  radius: 41,
+                  backgroundColor: dark,
+                  child: const Icon(Icons.person_outline,
+                      color: Colors.white, size: 46),
                 ),
+              ),
 
-                const SizedBox(height: 14),
+              heroText('Your Style.', 45, 446, 50,
+                  color: const Color(0xFFFCEBDD), font: 'serif'),
+              Positioned(
+                left: 45,
+                top: 512,
+                child: Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(
+                        text: 'Your ',
+                        style: TextStyle(color: Color(0xFFFCEBDD))),
+                    TextSpan(
+                        text: 'Collection.', style: TextStyle(color: gold)),
+                  ]),
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(
+                      fontFamily: 'serif', fontSize: 50, height: 1.3),
+                ),
+              ),
+              heroText('Organize your wardrobe\nand build your signature look.',
+                  46, 594, 23),
 
-                OutlinedButton.icon(
+              Positioned(
+                left: 41,
+                top: 678,
+                width: 286,
+                height: 60,
+                child: OutlinedButton(
                   onPressed: openWardrobe,
-                  icon: const Icon(
-                    Icons.arrow_forward,
-                    size: 17,
-                  ),
-                  label: const Text('Explore Wardrobe'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: gold,
-                    side: BorderSide(
-                      color: gold,
-                      width: 1.5,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 11,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
+                    padding: EdgeInsets.zero,
+                    side: BorderSide(color: gold, width: 2.5),
+                  ),
+                  child: const Text(
+                    'Explore Wardrobe  →',
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(fontSize: 24),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   // STATISTICS CARD
   Widget statisticsCard() {
+    final divider =
+    Container(height: 34, width: 1, color: const Color(0xFFD9C8B8));
+
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 18,
-        horizontal: 8,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFCF6),
-        borderRadius: BorderRadius.circular(19),
+        color: card,
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.09),
@@ -233,147 +205,203 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: statisticItem(
-              '0',
-              'ITEMS',
-              Icons.checkroom_outlined,
-            ),
-          ),
-          Container(
-            height: 42,
-            width: 1,
-            color: const Color(0xFFE0D8C9),
-          ),
-          Expanded(
-            child: statisticItem(
-              '0',
-              'FAVORITES',
-              Icons.favorite_border,
-            ),
-          ),
-          Container(
-            height: 42,
-            width: 1,
-            color: const Color(0xFFE0D8C9),
-          ),
-          Expanded(
-            child: statisticItem(
-              'YOUR',
-              'STYLE',
-              Icons.auto_awesome_outlined,
-            ),
-          ),
+          Expanded(child: statisticItem('0', 'Items', Icons.checkroom)),
+          divider,
+          Expanded(child: statisticItem('0', 'Favorites', Icons.favorite)),
+          divider,
+          Expanded(child: statisticItem('Your Style', 'Minimalist', Icons.star)),
         ],
       ),
     );
   }
 
-  Widget statisticItem(
-      String value,
-      String label,
-      IconData icon,
-      ) {
-    return Column(
-      children: [
-        Icon(icon, color: gold, size: 21),
-        const SizedBox(height: 7),
-        Text(
-          value,
-          style: TextStyle(
-            color: dark,
-            fontWeight: FontWeight.bold,
-            fontSize: 17,
-          ),
+  Widget statisticItem(String value, String label, IconData icon) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          children: [
+            Icon(icon, color: dark, size: 26),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value,
+                    style: TextStyle(
+                        fontFamily: 'serif',
+                        color: dark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold)),
+                Text(label, style: TextStyle(color: dark, fontSize: 11)),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 9,
-            letterSpacing: 1,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // SECTION HEADING
-  Widget sectionHeading(String title, String subtitle) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontFamily: 'serif',
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-            color: dark,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey.shade600,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   // CATEGORY CARD
   Widget categoryCard(String title, String image) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: openWardrobe,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: AspectRatio(
-            aspectRatio: 0.88,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/$image',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: const Color(0xFFD8C4AD),
-                      child: Icon(
-                        Icons.checkroom_outlined,
-                        size: 38,
-                        color: dark.withValues(alpha: 0.55),
-                      ),
-                    );
-                  },
+    return GestureDetector(
+      onTap: openWardrobe,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/$image',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                color: const Color(0xFFB89F8A),
+                child: const Icon(Icons.checkroom_outlined, size: 38),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.center,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.55),
+                  ],
                 ),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: 0.65),
-                      ],
+              ),
+            ),
+            Positioned(
+              left: 4,
+              right: 4,
+              bottom: 8,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // CATEGORY SECTION
+  Widget categoriesSection() {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Categories',
+              style: TextStyle(
+                fontFamily: 'serif',
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: dark,
+              ),
+            ),
+            TextButton(
+              onPressed: openWardrobe,
+              style: TextButton.styleFrom(foregroundColor: dark),
+              child: const Text('See All  →'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        AspectRatio(
+          aspectRatio: 801 / 220,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: categoryCard('T-Shirts', 'tshirt.jpg')),
+              const SizedBox(width: 8),
+              Expanded(child: categoryCard('Pants', 'pants.jpg')),
+              const SizedBox(width: 8),
+              Expanded(child: categoryCard('Jackets', 'jackets.jpg')),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        AspectRatio(
+          aspectRatio: 801 / 207,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                  flex: 363,
+                  child: categoryCard('Footwear', 'footwear.jpg')),
+              const SizedBox(width: 8),
+              Expanded(
+                  flex: 424,
+                  child: categoryCard('Accessories', 'accessories.jpg')),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // INSPIRATION BANNER
+  Widget inspirationBanner() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: AspectRatio(
+        aspectRatio: 801 / 202,
+        child: FittedBox(
+          child: SizedBox(
+            width: 801,
+            height: 202,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/inspiration.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    errorBuilder: (context, error, stackTrace) =>
+                        Container(color: const Color(0xFF80695A)),
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withValues(alpha: 0.55),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
+                heroText('FASHION INSPO  ——', 38, 12, 21,
+                    color: gold, spacing: 2),
+                heroText('Dress Better.', 38, 42, 38, font: 'serif'),
+                heroText('Feel Better.', 38, 88, 38, font: 'serif'),
                 Positioned(
-                  left: 10,
-                  right: 5,
-                  bottom: 12,
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                  left: 38,
+                  top: 148,
+                  width: 195,
+                  height: 42,
+                  child: OutlinedButton(
+                    onPressed: openWardrobe,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: gold,
+                      padding: EdgeInsets.zero,
+                      side: BorderSide(color: gold, width: 2),
+                    ),
+                    child: const Text(
+                      'Explore Looks  →',
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 20),
                     ),
                   ),
                 ),
@@ -385,110 +413,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // CATEGORY SECTION
-  Widget categoriesSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        sectionHeading(
-          'Explore Categories',
-          'Find your pieces and organize your style.',
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            categoryCard('T-Shirts', 'tshirt.jpg'),
-            const SizedBox(width: 10),
-            categoryCard('Pants', 'pants.jpg'),
-            const SizedBox(width: 10),
-            categoryCard('Jackets', 'jackets.jpg'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            categoryCard('Footwear', 'footwear.jpg'),
-            const SizedBox(width: 10),
-            categoryCard('Accessories', 'accessories.jpg'),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // INSPIRATION BANNER
-  Widget inspirationBanner() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 190,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/inspiration.jpg',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFFB49B80),
-                        Color(0xFF514236),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            Container(
-              color: Colors.black.withValues(alpha: 0.35),
-            ),
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Dress Better.',
-                    style: TextStyle(
-                      fontFamily: 'serif',
-                      fontSize: 29,
-                      color: Colors.white,
-                    ),
-                  ),
-                  Text(
-                    'Feel Better.',
-                    style: TextStyle(
-                      fontFamily: 'serif',
-                      fontSize: 31,
-                      fontWeight: FontWeight.bold,
-                      color: gold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Your wardrobe. Your identity.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   // BOTTOM NAVIGATION
   Widget bottomNavigation() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFCF6),
+        color: card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -501,9 +431,9 @@ class _HomeScreenState extends State<HomeScreen> {
         top: false,
         child: Row(
           children: [
-            bottomNavItem(Icons.home_outlined, 'Home', 0),
+            bottomNavItem(Icons.home, 'Home', 0),
             bottomNavItem(Icons.checkroom_outlined, 'Wardrobe', 1),
-            bottomNavItem(Icons.bar_chart_outlined, 'Stats', 2),
+            bottomNavItem(Icons.bar_chart, 'Stats', 2),
             bottomNavItem(Icons.settings_outlined, 'Settings', 3),
           ],
         ),
@@ -511,21 +441,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget bottomNavItem(
-      IconData icon,
-      String label,
-      int index,
-      ) {
+  Widget bottomNavItem(IconData icon, String label, int index) {
     final bool isSelected = selectedIndex == index;
 
     return Expanded(
       child: InkWell(
         onTap: () {
-          setState(() {
-            selectedIndex = index;
-          });
-
           if (index == 0) {
+            setState(() => selectedIndex = 0);
             if (scrollController.hasClients) {
               scrollController.animateTo(
                 0,
@@ -537,30 +460,29 @@ class _HomeScreenState extends State<HomeScreen> {
             openWardrobe();
           } else if (index == 2) {
             showComingSoon('Statistics');
-          } else if (index == 3) {
+          } else {
             showComingSoon('Settings');
           }
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 23,
-                color: isSelected ? gold : Colors.grey.shade600,
-              ),
-              const SizedBox(height: 4),
+              Icon(icon, size: 25, color: dark),
+              const SizedBox(height: 3),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isSelected
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: isSelected ? dark : Colors.grey.shade600,
+                  fontSize: 11,
+                  color: isSelected ? gold : dark,
                 ),
+              ),
+              const SizedBox(height: 3),
+              Container(
+                width: 45,
+                height: 2,
+                color: isSelected ? gold : Colors.transparent,
               ),
             ],
           ),
@@ -579,70 +501,40 @@ class _HomeScreenState extends State<HomeScreen> {
   // MAIN HOME SCREEN
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: background,
-
-      // THE ENTIRE PAGE SCROLLS HERE
-      body: SafeArea(
-        bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return ListView(
-              key: const PageStorageKey('vesti_home_scroll'),
-              controller: scrollController,
-              primary: false,
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
+      body: ListView(
+        key: const PageStorageKey('vesti_home_scroll'),
+        controller: scrollController,
+        padding: EdgeInsets.zero,
+        children: [
+          // Hero with the statistics card overlapping its bottom edge
+          Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 22),
+                child: heroSection(),
               ),
-              padding: EdgeInsets.zero,
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 0,
+                child: statisticsCard(),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+            child: Column(
               children: [
-                // HERO
-                heroSection(
-                  screenSize.width,
-                  constraints.maxHeight,
-                ),
-
-                // STATISTICS
-                Transform.translate(
-                  offset: const Offset(0, -25),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 17,
-                    ),
-                    child: statisticsCard(),
-                  ),
-                ),
-
-                // REST OF HOMEPAGE
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    0,
-                    20,
-                    30,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      categoriesSection(),
-
-                      const SizedBox(height: 30),
-
-                      inspirationBanner(),
-
-                      const SizedBox(height: 40),
-                    ],
-                  ),
-                ),
+                categoriesSection(),
+                const SizedBox(height: 14),
+                inspirationBanner(),
               ],
-            );
-          },
-        ),
+            ),
+          ),
+        ],
       ),
-
-      // FIXED NAVIGATION
       bottomNavigationBar: bottomNavigation(),
     );
   }
