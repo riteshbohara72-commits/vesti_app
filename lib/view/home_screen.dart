@@ -52,7 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const AllCategoriesScreen(),
+        builder: (context) => AllCategoriesScreen(
+          viewModel: clothingViewModel,
+        ),
       ),
     );
   }
@@ -184,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   label,
                   style: TextStyle(
+                    fontFamily: 'serif',
                     color: dark,
                     fontSize: 11,
                   ),
