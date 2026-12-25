@@ -3,10 +3,12 @@ import '../viewmodel/clothing_viewmodel.dart';
 
 class WardrobeScreen extends StatelessWidget {
   final ClothingViewModel viewModel;
+  final String? category;
 
   const WardrobeScreen({
     super.key,
     required this.viewModel,
+    this.category,
   });
 
   @override
@@ -14,20 +16,27 @@ class WardrobeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5F0),
       appBar: AppBar(
-        title: const Text('My Wardrobe'),
+        title: Text(category ?? 'My Wardrobe'),
         centerTitle: true,
         backgroundColor: const Color(0xFFF8F5F0),
       ),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, child) {
-          final clothes = viewModel.clothingItems;
+          final clothes = category == null
+              ? viewModel.clothingItems
+              : viewModel.clothingItems.where((item) {
+            return item.category.trim().toLowerCase() ==
+                category!.trim().toLowerCase();
+          }).toList();
 
           if (clothes.isEmpty) {
-            return const Center(
+            return Center(
               child: Text(
-                'Your wardrobe is empty',
-                style: TextStyle(fontSize: 18),
+                category == null
+                    ? 'Your wardrobe is empty'
+                    : 'No $category added yet',
+                style: const TextStyle(fontSize: 18),
               ),
             );
           }
@@ -48,8 +57,7 @@ class WardrobeScreen extends StatelessWidget {
               return Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Image.network(
