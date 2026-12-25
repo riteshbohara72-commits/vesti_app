@@ -27,7 +27,22 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => WardrobeScreen(viewModel: clothingViewModel),
+        builder: (context) => WardrobeScreen(
+          viewModel: clothingViewModel,
+        ),
+      ),
+    );
+  }
+
+  // OPEN SELECTED CATEGORY
+  void openCategory(String category) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => WardrobeScreen(
+          viewModel: clothingViewModel,
+          category: category,
+        ),
       ),
     );
   }
@@ -47,7 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddClothingScreen(viewModel: clothingViewModel),
+        builder: (context) => AddClothingScreen(
+          viewModel: clothingViewModel,
+        ),
       ),
     );
   }
@@ -123,12 +140,20 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          Expanded(child: statisticItem('0', 'Items', Icons.checkroom)),
-          divider,
-          Expanded(child: statisticItem('0', 'Favorites', Icons.favorite)),
+          Expanded(
+            child: statisticItem('0', 'Items', Icons.checkroom),
+          ),
           divider,
           Expanded(
-            child: statisticItem('Your Style', 'Minimalist', Icons.star),
+            child: statisticItem('0', 'Favorites', Icons.favorite),
+          ),
+          divider,
+          Expanded(
+            child: statisticItem(
+              'Your Style',
+              'Minimalist',
+              Icons.star,
+            ),
           ),
         ],
       ),
@@ -158,7 +183,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Text(
                   label,
-                  style: TextStyle(color: dark, fontSize: 11),
+                  style: TextStyle(
+                    color: dark,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -171,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // CATEGORY CARD
   Widget categoryCard(String title, String image) {
     return GestureDetector(
-      onTap: openWardrobe,
+      onTap: () => openCategory(title),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: Stack(
@@ -254,11 +282,17 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: categoryCard('T-Shirts', 'tshirt.jpg')),
+              Expanded(
+                child: categoryCard('T-Shirts', 'tshirt.jpg'),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: categoryCard('Pants', 'pants.jpg')),
+              Expanded(
+                child: categoryCard('Pants', 'pants.jpg'),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: categoryCard('Jackets', 'jackets.jpg')),
+              Expanded(
+                child: categoryCard('Jackets', 'jackets.jpg'),
+              ),
             ],
           ),
         ),
@@ -275,7 +309,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 8),
               Expanded(
                 flex: 424,
-                child: categoryCard('Accessories', 'accessories.jpg'),
+                child: categoryCard(
+                  'Accessories',
+                  'accessories.jpg',
+                ),
               ),
             ],
           ),
