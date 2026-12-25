@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import '../viewmodel/clothing_viewmodel.dart';
+import 'wardrobe_screen.dart';
 
 class AllCategoriesScreen extends StatelessWidget {
-  const AllCategoriesScreen({super.key});
+  final ClothingViewModel viewModel;
+
+  const AllCategoriesScreen({
+    super.key,
+    required this.viewModel,
+  });
 
   final Color background = const Color(0xFFFCEBDD);
   final Color card = const Color(0xFFFDF0E4);
@@ -62,20 +69,34 @@ class AllCategoriesScreen extends StatelessWidget {
           ),
           itemCount: categories.length,
           itemBuilder: (context, index) {
-            return Container(
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Center(
-                child: Text(
-                  categories[index],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: dark,
+            return InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WardrobeScreen(
+                      viewModel: viewModel,
+                      category: categories[index],
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: card,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: Text(
+                    categories[index],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'serif',
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: dark,
+                    ),
                   ),
                 ),
               ),
