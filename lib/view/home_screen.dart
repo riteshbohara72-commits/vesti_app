@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'add_clothing_screen.dart';
 import 'wardrobe_screen.dart';
+import 'all_categories_screen.dart';
 import '../viewmodel/clothing_viewmodel.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,6 +32,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // OPEN ALL CATEGORIES
+  void openAllCategories() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AllCategoriesScreen(),
+      ),
+    );
+  }
+
   // ADD CLOTHING
   void addClothing() {
     Navigator.push(
@@ -51,18 +62,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // HERO SECTION (text and button are part of hero.jpg)
+  // HERO SECTION
   Widget heroSection() {
     return AspectRatio(
       aspectRatio: 853 / 770,
       child: LayoutBuilder(
         builder: (context, box) {
           final scale = box.maxWidth / 853;
+
           return Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset('assets/images/hero.jpg', fit: BoxFit.cover),
-              // Invisible tap area over "Explore Wardrobe"
+              Image.asset(
+                'assets/images/hero.jpg',
+                fit: BoxFit.cover,
+              ),
               Positioned(
                 left: 41 * scale,
                 top: 678 * scale,
@@ -85,11 +99,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // STATISTICS CARD
   Widget statisticsCard() {
-    final divider =
-    Container(height: 34, width: 1, color: const Color(0xFFD9C8B8));
+    final divider = Container(
+      height: 34,
+      width: 1,
+      color: const Color(0xFFD9C8B8),
+    );
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      padding: const EdgeInsets.symmetric(
+        vertical: 8,
+        horizontal: 8,
+      ),
       decoration: BoxDecoration(
         color: card,
         borderRadius: BorderRadius.circular(22),
@@ -107,7 +127,9 @@ class _HomeScreenState extends State<HomeScreen> {
           divider,
           Expanded(child: statisticItem('0', 'Favorites', Icons.favorite)),
           divider,
-          Expanded(child: statisticItem('Your Style', 'Minimalist', Icons.star)),
+          Expanded(
+            child: statisticItem('Your Style', 'Minimalist', Icons.star),
+          ),
         ],
       ),
     );
@@ -125,13 +147,19 @@ class _HomeScreenState extends State<HomeScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value,
-                    style: TextStyle(
-                        fontFamily: 'serif',
-                        color: dark,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold)),
-                Text(label, style: TextStyle(color: dark, fontSize: 11)),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontFamily: 'serif',
+                    color: dark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(color: dark, fontSize: 11),
+                ),
               ],
             ),
           ],
@@ -154,7 +182,10 @@ class _HomeScreenState extends State<HomeScreen> {
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => Container(
                 color: const Color(0xFFB89F8A),
-                child: const Icon(Icons.checkroom_outlined, size: 38),
+                child: const Icon(
+                  Icons.checkroom_outlined,
+                  size: 38,
+                ),
               ),
             ),
             DecoratedBox(
@@ -206,9 +237,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: dark,
               ),
             ),
+
+            // SEE ALL BUTTON
             TextButton(
-              onPressed: openWardrobe,
-              style: TextButton.styleFrom(foregroundColor: dark),
+              onPressed: openAllCategories,
+              style: TextButton.styleFrom(
+                foregroundColor: dark,
+              ),
               child: const Text('See All  →'),
             ),
           ],
@@ -234,12 +269,14 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                  flex: 363,
-                  child: categoryCard('Footwear', 'footwear.jpg')),
+                flex: 363,
+                child: categoryCard('Footwear', 'footwear.jpg'),
+              ),
               const SizedBox(width: 8),
               Expanded(
-                  flex: 424,
-                  child: categoryCard('Accessories', 'accessories.jpg')),
+                flex: 424,
+                child: categoryCard('Accessories', 'accessories.jpg'),
+              ),
             ],
           ),
         ),
@@ -247,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // INSPIRATION BANNER (the text is part of the image)
+  // INSPIRATION BANNER
   Widget inspirationBanner() {
     return GestureDetector(
       onTap: openWardrobe,
@@ -271,7 +308,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: BoxDecoration(
         color: card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -302,6 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () {
           if (index == 0) {
             setState(() => selectedIndex = 0);
+
             if (scrollController.hasClients) {
               scrollController.animateTo(
                 0,
@@ -361,7 +401,6 @@ class _HomeScreenState extends State<HomeScreen> {
         controller: scrollController,
         padding: EdgeInsets.zero,
         children: [
-          // Hero with the statistics card overlapping its bottom edge
           Stack(
             children: [
               Padding(
