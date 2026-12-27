@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../viewmodel/clothing_viewmodel.dart';
+import 'add_clothing_screen.dart';
 
 class WardrobeScreen extends StatelessWidget {
   final ClothingViewModel viewModel;
@@ -15,11 +16,31 @@ class WardrobeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5F0),
+
       appBar: AppBar(
         title: Text(category ?? 'My Wardrobe'),
         centerTitle: true,
         backgroundColor: const Color(0xFFF8F5F0),
       ),
+
+      // Add Clothing Button
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Add Clothing'),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AddClothingScreen(
+                viewModel: viewModel,
+              ),
+            ),
+          );
+        },
+      ),
+
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, child) {
@@ -42,7 +63,9 @@ class WardrobeScreen extends StatelessWidget {
           }
 
           return GridView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              16, 16, 16, 90,
+            ),
             gridDelegate:
             const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
