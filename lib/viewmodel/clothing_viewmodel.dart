@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../model/clothing_item.dart';
 import '../repo/clothing_repository.dart';
@@ -16,6 +15,12 @@ class ClothingViewModel extends ChangeNotifier {
 
   void deleteClothing(String id) {
     _repository.deleteClothing(id);
+    notifyListeners();
+  }
+
+  // Update clothing
+  void updateClothing(ClothingItem item) {
+    _repository.updateClothing(item);
     notifyListeners();
   }
 }
