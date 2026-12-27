@@ -7,10 +7,12 @@ import '../repo/image_repo_impl.dart';
 
 class AddClothingScreen extends StatefulWidget {
   final ClothingViewModel viewModel;
+  final String? category;
 
   const AddClothingScreen({
     super.key,
     required this.viewModel,
+    this.category,
   });
 
   @override
@@ -48,6 +50,17 @@ class _AddClothingScreenState
     'Accessories',
     'Activewear',
   ];
+
+  // Automatically select the previous category
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.category != null &&
+        categories.contains(widget.category)) {
+      selectedCategory = widget.category!;
+    }
+  }
 
   Future<void> pickImage(ImageSource source) async {
     try {
@@ -383,6 +396,8 @@ class _AddClothingScreenState
                 ),
               ),
             ),
+
+            const SizedBox(height: 20),
           ],
         ),
       ),
