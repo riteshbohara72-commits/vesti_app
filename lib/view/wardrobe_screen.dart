@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../viewmodel/clothing_viewmodel.dart';
 import 'add_clothing_screen.dart';
+import 'edit_clothing_screen.dart';
 
 class WardrobeScreen extends StatelessWidget {
   final ClothingViewModel viewModel;
@@ -139,6 +140,33 @@ class WardrobeScreen extends StatelessWidget {
                             },
                           ),
 
+                          // Edit icon
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: CircleAvatar(
+                              backgroundColor: Colors.white,
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  color: Colors.blue,
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          EditClothingScreen(
+                                            item: item,
+                                            viewModel: viewModel,
+                                          ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+
                           // Delete icon
                           Positioned(
                             top: 8,
@@ -163,6 +191,7 @@ class WardrobeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Column(
