@@ -20,7 +20,6 @@ class AddClothingScreen extends StatefulWidget {
 
 class _AddClothingScreenState
     extends State<AddClothingScreen> {
-
   final nameController = TextEditingController();
   final colorController = TextEditingController();
   final brandController = TextEditingController();
@@ -32,18 +31,22 @@ class _AddClothingScreenState
   XFile? selectedImage;
 
   bool isUploading = false;
-  String selectedCategory = 'T-Shirt';
+  String selectedCategory = 'T-Shirts';
 
   final categories = [
-    'T-Shirt',
-    'Shirt',
-    'Hoodie',
-    'Sweater',
+    'T-Shirts',
+    'Shirts',
     'Pants',
-    'Jeans',
+    'Jackets',
+    'Hoodies',
+    'Pullovers',
     'Shorts',
-    'Shoes',
-    'Other',
+    'Skirts',
+    'Dresses & One-Piece',
+    'Sets & Co-ords',
+    'Footwear',
+    'Accessories',
+    'Activewear',
   ];
 
   Future<void> pickImage(ImageSource source) async {
@@ -124,7 +127,6 @@ class _AddClothingScreenState
       );
 
       Navigator.pop(context);
-
     } catch (e) {
       if (!mounted) return;
 
@@ -154,7 +156,6 @@ class _AddClothingScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5F0),
-
       appBar: AppBar(
         title: const Text(
           'Add Clothing',
@@ -165,15 +166,11 @@ class _AddClothingScreenState
         backgroundColor: const Color(0xFFF8F5F0),
         elevation: 0,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
-
             const Text(
               'Add a new piece',
               style: TextStyle(
@@ -205,7 +202,6 @@ class _AddClothingScreenState
                   color: Colors.grey.shade300,
                 ),
               ),
-
               child: imageBytes != null
                   ? Image.memory(
                 imageBytes!,
@@ -243,7 +239,6 @@ class _AddClothingScreenState
             // Camera and Gallery buttons
             Row(
               children: [
-
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: isUploading
@@ -311,6 +306,7 @@ class _AddClothingScreenState
 
             DropdownButtonFormField<String>(
               value: selectedCategory,
+              isExpanded: true,
               decoration: _inputDecoration(
                 'Select category',
               ),
@@ -359,7 +355,7 @@ class _AddClothingScreenState
 
             const SizedBox(height: 30),
 
-            // Save button
+            // Save Clothing Button
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -367,7 +363,6 @@ class _AddClothingScreenState
                 onPressed: isUploading
                     ? null
                     : saveClothing,
-
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
@@ -376,7 +371,6 @@ class _AddClothingScreenState
                     BorderRadius.circular(14),
                   ),
                 ),
-
                 child: isUploading
                     ? const CircularProgressIndicator(
                   color: Colors.white,
@@ -389,7 +383,6 @@ class _AddClothingScreenState
                 ),
               ),
             ),
-
           ],
         ),
       ),
