@@ -75,6 +75,7 @@ class WardrobeScreen extends StatelessWidget {
             MaterialPageRoute(
               builder: (context) => AddClothingScreen(
                 viewModel: viewModel,
+                category: category,
               ),
             ),
           );
