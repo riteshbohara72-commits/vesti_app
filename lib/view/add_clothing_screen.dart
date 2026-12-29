@@ -1,6 +1,11 @@
+
 import 'dart:typed_data';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+
 import '../model/clothing_item.dart';
 import '../viewmodel/clothing_viewmodel.dart';
 import '../repo/image_repo_impl.dart';
@@ -33,6 +38,8 @@ class _AddClothingScreenState
   XFile? selectedImage;
 
   bool isUploading = false;
+  bool isAnalyzing = false;
+
   String selectedCategory = 'T-Shirts';
 
   final categories = [
@@ -66,7 +73,9 @@ class _AddClothingScreenState
     try {
       final image = await picker.pickImage(
         source: source,
-        imageQuality: 80,
+        imageQuality: 75,
+        maxWidth: 1024,
+        maxHeight: 1024,
       );
 
       if (image != null) {
@@ -87,6 +96,107 @@ class _AddClothingScreenState
           content: Text('Image selection failed: $e'),
         ),
       );
+    }
+  }
+
+  // IDENTIFY CLOTHING USING GROQ AI
+  Future<void> analyzeClothing() async {
+    if (selectedImage == null || imageBytes == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a clothing photo first'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isAnalyzing = true;
+    });
+
+    try {
+      String mimeType =
+          selectedImage!.mimeType ?? 'image/jpeg';
+
+      if (![
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+      ].contains(mimeType)) {
+        throw Exception(
+          'Please select a JPG, PNG or WEBP image.',
+        );
+      }
+
+      final base64Image = base64Encode(imageBytes!);
+
+      final imageData =
+          'data:$mimeType;base64,$base64Image';
+
+      if (imageData.length > 4000000) {
+        throw Exception(
+          'Image is too large. Please select another photo.',
+        );
+      }
+
+      final callable = FirebaseFunctions.instance
+          .httpsCallable('analyzeClothing');
+
+      final result = await callable.call({
+        'image': imageData,
+      });
+
+      final data = Map<String, dynamic>.from(result.data);
+
+      if (!mounted) return;
+
+      setState(() {
+        nameController.text =
+            data['name']?.toString() ?? '';
+
+        colorController.text =
+            data['color']?.toString() ?? '';
+
+        final category =
+        data['category']?.toString();
+
+        if (category != null &&
+            categories.contains(category)) {
+          selectedCategory = category;
+        }
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('AI clothing analysis completed!'),
+        ),
+      );
+    } on FirebaseFunctionsException catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'AI analysis failed: ${e.message}',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('AI analysis failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isAnalyzing = false;
+        });
+      }
     }
   }
 
@@ -261,7 +371,7 @@ class _AddClothingScreenState
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: isUploading
+                    onPressed: isUploading || isAnalyzing
                         ? null
                         : () => pickImage(
                       ImageSource.camera,
@@ -272,8 +382,7 @@ class _AddClothingScreenState
                     label: const Text('Camera'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
-                      padding:
-                      const EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         vertical: 14,
                       ),
                     ),
@@ -284,7 +393,7 @@ class _AddClothingScreenState
 
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: isUploading
+                    onPressed: isUploading || isAnalyzing
                         ? null
                         : () => pickImage(
                       ImageSource.gallery,
@@ -295,14 +404,50 @@ class _AddClothingScreenState
                     label: const Text('Gallery'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
-                      padding:
-                      const EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         vertical: 14,
                       ),
                     ),
                   ),
                 ),
               ],
+            ),
+
+            const SizedBox(height: 15),
+
+            // AI Identification Button
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton.icon(
+                onPressed: selectedImage == null ||
+                    isUploading ||
+                    isAnalyzing
+                    ? null
+                    : analyzeClothing,
+                icon: isAnalyzing
+                    ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : const Icon(Icons.auto_awesome),
+                label: Text(
+                  isAnalyzing
+                      ? 'Analyzing Clothing...'
+                      : 'Identify Clothing with AI',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.brown,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
             ),
 
             const SizedBox(height: 25),
@@ -338,7 +483,7 @@ class _AddClothingScreenState
                   child: Text(category),
                 );
               }).toList(),
-              onChanged: isUploading
+              onChanged: isUploading || isAnalyzing
                   ? null
                   : (value) {
                 if (value != null) {
@@ -384,15 +529,14 @@ class _AddClothingScreenState
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
-                onPressed: isUploading
+                onPressed: isUploading || isAnalyzing
                     ? null
                     : saveClothing,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: isUploading

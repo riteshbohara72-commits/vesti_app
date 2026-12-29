@@ -1,5 +1,9 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+
 import 'firebase_options.dart';
 import 'view/home_screen.dart';
 
@@ -9,6 +13,14 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Connect to the local Firebase emulator during development.
+  if (kDebugMode) {
+    FirebaseFunctions.instance.useFunctionsEmulator(
+      '10.0.2.2',
+      5001,
+    );
+  }
 
   runApp(const VestiApp());
 }
