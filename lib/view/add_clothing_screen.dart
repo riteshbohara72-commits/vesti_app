@@ -51,7 +51,6 @@ class _AddClothingScreenState
     'Activewear',
   ];
 
-  // Automatically select the previous category
   @override
   void initState() {
     super.initState();
@@ -62,6 +61,7 @@ class _AddClothingScreenState
     }
   }
 
+  // SELECT IMAGE
   Future<void> pickImage(ImageSource source) async {
     try {
       final image = await picker.pickImage(
@@ -90,6 +90,7 @@ class _AddClothingScreenState
     }
   }
 
+  // SAVE CLOTHING
   Future<void> saveClothing() async {
     if (nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -114,12 +115,14 @@ class _AddClothingScreenState
     });
 
     try {
+      // Upload image to Cloudinary
       final imageUrl = await imageRepo.uploadImage(
         selectedImage!.path,
       );
 
       if (!mounted) return;
 
+      // Create clothing item
       final clothing = ClothingItem(
         id: DateTime.now()
             .microsecondsSinceEpoch
@@ -131,7 +134,10 @@ class _AddClothingScreenState
         imagePath: imageUrl,
       );
 
-      widget.viewModel.addClothing(clothing);
+      // Save clothing to Firestore
+      await widget.viewModel.addClothing(clothing);
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -145,7 +151,8 @@ class _AddClothingScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Upload failed: $e'),
+          content: Text('Save failed: $e'),
+          backgroundColor: Colors.red,
         ),
       );
     } finally {
@@ -265,7 +272,8 @@ class _AddClothingScreenState
                     label: const Text('Camera'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(
+                      padding:
+                      const EdgeInsets.symmetric(
                         vertical: 14,
                       ),
                     ),
@@ -287,7 +295,8 @@ class _AddClothingScreenState
                     label: const Text('Gallery'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(
+                      padding:
+                      const EdgeInsets.symmetric(
                         vertical: 14,
                       ),
                     ),
@@ -329,7 +338,9 @@ class _AddClothingScreenState
                   child: Text(category),
                 );
               }).toList(),
-              onChanged: (value) {
+              onChanged: isUploading
+                  ? null
+                  : (value) {
                 if (value != null) {
                   setState(() {
                     selectedCategory = value;

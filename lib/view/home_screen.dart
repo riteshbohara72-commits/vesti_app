@@ -22,6 +22,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int selectedIndex = 0;
 
+  // LOAD CLOTHING FROM FIRESTORE
+  @override
+  void initState() {
+    super.initState();
+    loadClothing();
+  }
+
+  Future<void> loadClothing() async {
+    try {
+      await clothingViewModel.loadClothing();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to load clothing: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   // OPEN WARDROBE
   void openWardrobe() {
     Navigator.push(
@@ -124,45 +146,62 @@ class _HomeScreenState extends State<HomeScreen> {
       color: const Color(0xFFD9C8B8),
     );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 8,
-        horizontal: 8,
-      ),
-      decoration: BoxDecoration(
-        color: card,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.09),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+    return ListenableBuilder(
+      listenable: clothingViewModel,
+      builder: (context, child) {
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            vertical: 8,
+            horizontal: 8,
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: statisticItem('0', 'Items', Icons.checkroom),
+          decoration: BoxDecoration(
+            color: card,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.09),
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
-          divider,
-          Expanded(
-            child: statisticItem('0', 'Favorites', Icons.favorite),
+          child: Row(
+            children: [
+              Expanded(
+                child: statisticItem(
+                  clothingViewModel.clothingItems.length.toString(),
+                  'Items',
+                  Icons.checkroom,
+                ),
+              ),
+              divider,
+              Expanded(
+                child: statisticItem(
+                  '0',
+                  'Favorites',
+                  Icons.favorite,
+                ),
+              ),
+              divider,
+              Expanded(
+                child: statisticItem(
+                  'Your Style',
+                  'Minimalist',
+                  Icons.star,
+                ),
+              ),
+            ],
           ),
-          divider,
-          Expanded(
-            child: statisticItem(
-              'Your Style',
-              'Minimalist',
-              Icons.star,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget statisticItem(String value, String label, IconData icon) {
+  Widget statisticItem(
+      String value,
+      String label,
+      IconData icon,
+      ) {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Padding(
@@ -373,7 +412,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget bottomNavItem(IconData icon, String label, int index) {
+  Widget bottomNavItem(
+      IconData icon,
+      String label,
+      int index,
+      ) {
     final bool isSelected = selectedIndex == index;
 
     return Expanded(
