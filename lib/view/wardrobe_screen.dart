@@ -15,7 +15,10 @@ class WardrobeScreen extends StatelessWidget {
 
   // Delete confirmation dialog
   void showDeleteDialog(
-      BuildContext context, String id, String name) {
+      BuildContext context,
+      String id,
+      String name,
+      ) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -59,9 +62,15 @@ class WardrobeScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF8F5F0),
 
       appBar: AppBar(
-        title: Text(category ?? 'My Wardrobe'),
+        title: Text(
+          category ?? 'My Wardrobe',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         centerTitle: true,
         backgroundColor: const Color(0xFFF8F5F0),
+        elevation: 0,
       ),
 
       // Add Clothing Button
@@ -93,37 +102,75 @@ class WardrobeScreen extends StatelessWidget {
                 category!.trim().toLowerCase();
           }).toList();
 
+          // Empty wardrobe
           if (clothes.isEmpty) {
             return Center(
-              child: Text(
-                category == null
-                    ? 'Your wardrobe is empty'
-                    : 'No $category added yet',
-                style: const TextStyle(fontSize: 18),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.checkroom_outlined,
+                    size: 70,
+                    color: Colors.grey,
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  Text(
+                    category == null
+                        ? 'Your wardrobe is empty'
+                        : 'No $category added yet',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  const Text(
+                    'Add clothing to get started',
+                    style: TextStyle(
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
               ),
             );
           }
 
+          // Clothing Grid
           return GridView.builder(
             padding: const EdgeInsets.fromLTRB(
               16, 16, 16, 90,
             ),
+
             gridDelegate:
             const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 0.75,
+              childAspectRatio: 0.65,
             ),
+
             itemCount: clothes.length,
+
             itemBuilder: (context, index) {
               final item = clothes[index];
 
               return Card(
+                color: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 clipBehavior: Clip.antiAlias,
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+
+                    // Clothing Image
                     Expanded(
                       child: Stack(
                         fit: StackFit.expand,
@@ -135,21 +182,27 @@ class WardrobeScreen extends StatelessWidget {
                             errorBuilder:
                                 (context, error, stackTrace) {
                               return const Center(
-                                child: Icon(Icons.broken_image),
+                                child: Icon(
+                                  Icons.broken_image,
+                                  size: 40,
+                                ),
                               );
                             },
                           ),
 
-                          // Edit icon
+                          // Edit Button
                           Positioned(
                             top: 8,
                             left: 8,
                             child: CircleAvatar(
+                              radius: 18,
                               backgroundColor: Colors.white,
                               child: IconButton(
+                                padding: EdgeInsets.zero,
                                 icon: const Icon(
                                   Icons.edit_outlined,
                                   color: Colors.blue,
+                                  size: 19,
                                 ),
                                 onPressed: () {
                                   Navigator.push(
@@ -167,16 +220,19 @@ class WardrobeScreen extends StatelessWidget {
                             ),
                           ),
 
-                          // Delete icon
+                          // Delete Button
                           Positioned(
                             top: 8,
                             right: 8,
                             child: CircleAvatar(
+                              radius: 18,
                               backgroundColor: Colors.white,
                               child: IconButton(
+                                padding: EdgeInsets.zero,
                                 icon: const Icon(
                                   Icons.delete_outline,
                                   color: Colors.red,
+                                  size: 20,
                                 ),
                                 onPressed: () {
                                   showDeleteDialog(
@@ -192,6 +248,7 @@ class WardrobeScreen extends StatelessWidget {
                       ),
                     ),
 
+                    // Clothing Details
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Column(
@@ -200,12 +257,43 @@ class WardrobeScreen extends StatelessWidget {
                         children: [
                           Text(
                             item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
                           ),
-                          Text(item.category),
+
+                          const SizedBox(height: 4),
+
+                          Text(
+                            item.category,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
+                          ),
+
+                          if (item.color.isNotEmpty)
+                            Text(
+                              'Color: ${item.color}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
+
+                          if (item.brand.isNotEmpty)
+                            Text(
+                              'Brand: ${item.brand}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
                         ],
                       ),
                     ),
