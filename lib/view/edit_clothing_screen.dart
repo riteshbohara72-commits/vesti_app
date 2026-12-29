@@ -1,6 +1,9 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../model/clothing_item.dart';
 import '../viewmodel/clothing_viewmodel.dart';
+import '../repo/image_repo_impl.dart';
 
 class EditClothingScreen extends StatefulWidget {
   final ClothingItem item;
@@ -19,12 +22,19 @@ class EditClothingScreen extends StatefulWidget {
 
 class _EditClothingScreenState
     extends State<EditClothingScreen> {
-
   late TextEditingController nameController;
   late TextEditingController colorController;
   late TextEditingController brandController;
 
   late String selectedCategory;
+
+  final ImagePicker picker = ImagePicker();
+  final ImageRepoImpl imageRepo = ImageRepoImpl();
+
+  Uint8List? imageBytes;
+  XFile? selectedImage;
+
+  bool isUploading = false;
 
   final List<String> categories = [
     'T-Shirts',
@@ -61,11 +71,40 @@ class _EditClothingScreenState
     selectedCategory = widget.item.category;
   }
 
-  void updateClothing() {
+  // Pick a new clothing photo
+  Future<void> pickImage(ImageSource source) async {
+    try {
+      final image = await picker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+
+      if (image != null) {
+        final bytes = await image.readAsBytes();
+
+        if (!mounted) return;
+
+        setState(() {
+          selectedImage = image;
+          imageBytes = bytes;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Image selection failed: $e'),
+        ),
+      );
+    }
+  }
+
+  // Update clothing details
+  Future<void> updateClothing() async {
     if (nameController.text.trim().isEmpty ||
         colorController.text.trim().isEmpty ||
         brandController.text.trim().isEmpty) {
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill all fields'),
@@ -75,18 +114,55 @@ class _EditClothingScreenState
       return;
     }
 
-    ClothingItem updatedItem = ClothingItem(
-      id: widget.item.id,
-      name: nameController.text.trim(),
-      category: selectedCategory,
-      color: colorController.text.trim(),
-      brand: brandController.text.trim(),
-      imagePath: widget.item.imagePath,
-    );
+    setState(() {
+      isUploading = true;
+    });
 
-    widget.viewModel.updateClothing(updatedItem);
+    try {
+      String imageUrl = widget.item.imagePath;
 
-    Navigator.pop(context);
+      // Upload only if a new photo is selected
+      if (selectedImage != null) {
+        imageUrl = await imageRepo.uploadImage(
+          selectedImage!.path,
+        );
+      }
+
+      if (!mounted) return;
+
+      ClothingItem updatedItem = ClothingItem(
+        id: widget.item.id,
+        name: nameController.text.trim(),
+        category: selectedCategory,
+        color: colorController.text.trim(),
+        brand: brandController.text.trim(),
+        imagePath: imageUrl,
+      );
+
+      widget.viewModel.updateClothing(updatedItem);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Clothing updated successfully!'),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Update failed: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isUploading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -105,6 +181,7 @@ class _EditClothingScreenState
       appBar: AppBar(
         backgroundColor: const Color(0xFFF8F5F0),
         title: const Text('Edit Clothing'),
+        elevation: 0,
       ),
 
       body: SingleChildScrollView(
@@ -114,20 +191,76 @@ class _EditClothingScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
+            // Clothing image preview
             ClipRRect(
               borderRadius: BorderRadius.circular(15),
 
-              child: Image.network(
+              child: imageBytes != null
+                  ? Image.memory(
+                imageBytes!,
+                height: 220,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              )
+                  : Image.network(
                 widget.item.imagePath,
                 height: 220,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const SizedBox(
+                    height: 220,
+                    child: Center(
+                      child: Icon(
+                        Icons.broken_image,
+                        size: 50,
+                      ),
+                    ),
+                  );
+                },
               ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Camera and Gallery buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: isUploading
+                        ? null
+                        : () => pickImage(
+                      ImageSource.camera,
+                    ),
+                    icon: const Icon(
+                      Icons.camera_alt_outlined,
+                    ),
+                    label: const Text('Camera'),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: isUploading
+                        ? null
+                        : () => pickImage(
+                      ImageSource.gallery,
+                    ),
+                    icon: const Icon(
+                      Icons.photo_library_outlined,
+                    ),
+                    label: const Text('Gallery'),
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 25),
 
+            // Clothing Name
             TextField(
               controller: nameController,
               decoration: const InputDecoration(
@@ -140,8 +273,10 @@ class _EditClothingScreenState
 
             const SizedBox(height: 15),
 
+            // Category
             DropdownButtonFormField<String>(
               value: selectedCategory,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 border: OutlineInputBorder(),
@@ -156,15 +291,20 @@ class _EditClothingScreenState
                 );
               }).toList(),
 
-              onChanged: (value) {
-                setState(() {
-                  selectedCategory = value!;
-                });
+              onChanged: isUploading
+                  ? null
+                  : (value) {
+                if (value != null) {
+                  setState(() {
+                    selectedCategory = value;
+                  });
+                }
               },
             ),
 
             const SizedBox(height: 15),
 
+            // Color
             TextField(
               controller: colorController,
               decoration: const InputDecoration(
@@ -177,6 +317,7 @@ class _EditClothingScreenState
 
             const SizedBox(height: 15),
 
+            // Brand
             TextField(
               controller: brandController,
               decoration: const InputDecoration(
@@ -189,6 +330,7 @@ class _EditClothingScreenState
 
             const SizedBox(height: 25),
 
+            // Update Clothing Button
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -199,9 +341,15 @@ class _EditClothingScreenState
                   foregroundColor: Colors.white,
                 ),
 
-                onPressed: updateClothing,
+                onPressed: isUploading
+                    ? null
+                    : updateClothing,
 
-                child: const Text('Update Clothing'),
+                child: isUploading
+                    ? const CircularProgressIndicator(
+                  color: Colors.white,
+                )
+                    : const Text('Update Clothing'),
               ),
             ),
           ],
